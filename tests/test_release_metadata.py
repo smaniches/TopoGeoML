@@ -82,5 +82,5 @@ def test_optional_filelock_security_floor() -> None:
     metadata = tomllib.loads(_text("pyproject.toml"))
     extras = metadata["project"]["optional-dependencies"]
     for extra in ("torch", "bench"):
-        assert "filelock>=4.2.1" in extras[extra]
+        assert "filelock>=4.3.0" in extras[extra]
         assert "filelock==3.20.3" not in extras[extra]
