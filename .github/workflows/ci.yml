@@ -88,7 +88,43 @@ jobs:
           pip install pip-audit
 
       - name: Audit installed Python dependencies
-        run: pip-audit --local
+        run: |
+          # Keep the installed-environment audit. PyPI cannot look up the
+          # official PyTorch CPU wheel's PEP 440 local version (+cpu).
+          report="$RUNNER_TEMP/dependency-audit.json"
+          pip-audit --local --format json --output "$report" || {
+            if [ -f "$report" ]; then cat "$report"; fi
+            exit 1
+          }
+          python - <<'PY'
+          import json
+          import os
+          from importlib.metadata import version
+          from pathlib import Path
+
+          from packaging.version import Version
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          installed = Version(version("torch"))
+          if installed.local not in (None, "cpu"):
+              raise SystemExit(f"Unexpected torch build: {installed}")
+          records = json.loads((temp / "dependency-audit.json").read_text())["dependencies"]
+          torch_records = [record for record in records if record["name"] == "torch"]
+          if len(torch_records) != 1:
+              raise SystemExit("Expected exactly one torch audit record")
+          for record in records:
+              if "skip_reason" not in record:
+                  continue
+              expected = f"Dependency not found on PyPI and could not be audited: torch ({installed})"
+              if record["name"] != "torch" or installed.local != "cpu" or record["skip_reason"] != expected:
+                  raise SystemExit(f"Unaudited dependency: {record}")
+              print(record["skip_reason"])
+          # Query public-version advisories conservatively; this is not an
+          # audit of binary-specific or bundled native-library vulnerabilities.
+          print(f"Auditing torch {installed} against public release {installed.public}")
+          (temp / "torch-audit.txt").write_text(f"torch=={installed.public}\n", encoding="utf-8")
+          PY
+          pip-audit --strict --no-deps --disable-pip -r "$RUNNER_TEMP/torch-audit.txt"
 
       - name: Run FULL test suite with branch-coverage gate
         # `-m "not gpu"` is explicit-by-design: there are currently zero
