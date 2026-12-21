@@ -30,11 +30,12 @@ jobs:
 
       - name: Install package + bench deps
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade pip setuptools
           # CPU-only torch + torchvision from the same wheel index so the
           # C++ ABI matches (see comment in benchmark.yml for the
           # ``torchvision::nms does not exist`` story).
-          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          # Match the full-suite CI PyTorch pin until PyG no longer needs JIT.
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.14.1" "torchvision==0.29.2"
           pip install -e ".[bench]"
 
       - name: Cache TUDataset download
