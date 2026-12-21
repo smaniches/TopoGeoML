@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add optional `AlgebraicRelationFeatures` for bounded planar point clouds,
+  an independent implementation of the empirical dAGP count signature
+  (Chan and Ang, arXiv:2611.26986). Existing topology defaults are unchanged.
+
 ## [0.0.11] — 2026-11-04
 
 Corrective release for differentiable zero topology penalties. When a loss was

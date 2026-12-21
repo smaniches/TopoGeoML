@@ -14,7 +14,7 @@ v0.0.11 public surface:
     Data:
         graph_to_clique_complex.
     Pipelines:
-        TopologyFeaturePipeline.
+        TopologyFeaturePipeline, AlgebraicRelationFeatures.
     Audits:
         audit_embedding, EmbeddingTopologyAudit.
     Experiments:
@@ -53,6 +53,7 @@ from topogeoml.experiments.configs import (
     load_experiment_config,
     write_results,
 )
+from topogeoml.pipelines.algebraic_features import AlgebraicRelationFeatures
 from topogeoml.pipelines.feature_pipeline import TopologyFeaturePipeline
 from topogeoml.signal import (
     TopologyFeatureConfig,
@@ -63,6 +64,7 @@ from topogeoml.signal import (
 from topogeoml.training.snapshot import DivergenceAlert, ShapeSnapshot
 
 __all__ = [
+    "AlgebraicRelationFeatures",
     "BettiCurveVectorizer",
     "CubicalDiagnostic",
     "DiagramProvenance",
